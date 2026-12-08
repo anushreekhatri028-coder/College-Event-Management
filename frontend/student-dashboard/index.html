@@ -1,431 +1,550 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta
-        name="description"
-        content="CampusConnect student dashboard for browsing college events, managing registrations, checking attendance, and downloading certificates."
-    >
-
-    <meta name="theme-color" content="#4f46e5">
-
     <title>Student Dashboard | CampusConnect</title>
 
-    <!-- Student dashboard stylesheet -->
-    <link rel="stylesheet" href="./style.css">
-
-    <!-- Load JavaScript after the HTML has been parsed -->
-    <script src="./script.js" defer></script>
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <!-- ==================== HEADER ==================== -->
+
+    <!-- =========================================
+         HEADER
+    ========================================== -->
+
     <header class="dashboard-header">
-        <div class="header-container">
 
-            <a href="#dashboard-home" class="brand" aria-label="CampusConnect home">
-                <div class="brand-logo" aria-hidden="true">C</div>
-
-                <div class="brand-text">
-                    <h1>CampusConnect</h1>
-                    <p>College Event Management</p>
-                </div>
+        <div class="header-left">
+            <a href="index.html" class="logo">
+                CampusConnect
             </a>
 
-            <!-- Mobile navigation toggle -->
-            <button
-                type="button"
-                id="mobile-menu-button"
-                class="mobile-menu-button"
-                aria-label="Toggle navigation menu"
-                aria-expanded="false"
-                aria-controls="main-navigation"
-            >
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
+            <span class="dashboard-label">
+                Student Dashboard
+            </span>
+        </div>
 
-            <!-- Main navigation -->
-            <nav
-                id="main-navigation"
-                class="main-navigation"
-                aria-label="Main navigation"
-            >
-                <a href="#dashboard-home" class="nav-link active">
-                    Dashboard
-                </a>
+        <div class="header-right">
 
-                <a href="#browse-events-section" class="nav-link">
-                    Browse Events
-                </a>
+            <div class="profile-info">
+                <div id="avatar" class="avatar">
+                    S
+                </div>
 
-                <a href="#registered-events-section" class="nav-link">
-                    My Registrations
-                </a>
-
-                <a href="#attendance-section" class="nav-link">
-                    Attendance
-                </a>
-
-                <a href="#certificates-section" class="nav-link">
-                    Certificates
-                </a>
-            </nav>
+                <span id="student-name">
+                    Student
+                </span>
+            </div>
 
             <button
                 type="button"
                 id="logout-button"
                 class="logout-button"
             >
-                <span aria-hidden="true">↪</span>
                 Logout
             </button>
 
         </div>
+
     </header>
 
-    <!-- ==================== MAIN CONTENT ==================== -->
-    <main class="dashboard-main">
 
-        <!-- Global notification area -->
-        <div
-            id="page-message"
-            class="page-message"
-            role="status"
-            aria-live="polite"
-            hidden
-        ></div>
+    <!-- =========================================
+         MAIN DASHBOARD
+    ========================================== -->
 
-        <!-- ==================== WELCOME SECTION ==================== -->
-        <section
-            id="dashboard-home"
-            class="welcome-section"
-            aria-labelledby="welcome-heading"
-        >
-            <div class="welcome-content">
+    <main class="dashboard-container">
 
-                <p class="section-eyebrow">STUDENT PORTAL</p>
+        <!-- Welcome Section -->
 
-                <h2 id="welcome-heading">
-                    Welcome back,
-                    <span id="student-name">Student</span>!
-                </h2>
+        <section class="welcome-section">
 
-                <p class="welcome-description">
-                    Discover upcoming college events, manage your registrations,
-                    track your attendance, and access your certificates from one place.
+            <div>
+                <p class="eyebrow">
+                    CAMPUSCONNECT
                 </p>
 
-                <a href="#browse-events-section" class="primary-button">
-                    Explore Events
-                    <span aria-hidden="true">→</span>
-                </a>
+                <h1>
+                    Welcome to Your Dashboard
+                </h1>
 
+                <p>
+                    Discover campus events, manage registrations,
+                    track attendance and access your certificates.
+                </p>
             </div>
-
-            <div
-                id="avatar"
-                class="student-avatar"
-                aria-label="Student avatar"
-            >
-                S
-            </div>
-        </section>
-
-        <!-- ==================== STATISTICS ==================== -->
-        <section
-            class="statistics-grid"
-            aria-label="Student dashboard statistics"
-        >
-
-            <article class="stat-card">
-                <div class="stat-icon event-icon" aria-hidden="true">
-                    ▦
-                </div>
-
-                <p>Registered Events</p>
-
-                <h2 id="registered-count">—</h2>
-
-                <span>Your event registrations</span>
-            </article>
-
-            <article class="stat-card">
-                <div class="stat-icon attendance-icon" aria-hidden="true">
-                    ✓
-                </div>
-
-                <p>Attendance Records</p>
-
-                <h2 id="attendance-count">—</h2>
-
-                <span>Events you have attended</span>
-            </article>
-
-            <article class="stat-card">
-                <div class="stat-icon certificate-icon" aria-hidden="true">
-                    ◇
-                </div>
-
-                <p>Certificates</p>
-
-                <h2 id="certificate-count">—</h2>
-
-                <span>Your available certificates</span>
-            </article>
 
         </section>
 
-        <!-- ==================== BROWSE EVENTS ==================== -->
-        <section
-            id="browse-events-section"
-            class="content-section"
-            aria-labelledby="browse-events-heading"
-        >
+
+        <!-- General Message -->
+
+        <div
+            id="page-message"
+            class="section-message"
+            role="status"
+            aria-live="polite"
+        ></div>
+
+
+        <!-- =====================================
+             DASHBOARD STATISTICS
+        ====================================== -->
+
+        <section class="statistics-section">
+
+            <h2>
+                Your Activity
+            </h2>
+
+            <div class="statistics-grid">
+
+                <article class="stat-card">
+
+                    <div class="stat-icon">
+                        📝
+                    </div>
+
+                    <div>
+                        <p>
+                            Registered Events
+                        </p>
+
+                        <h3 id="registered-count">
+                            0
+                        </h3>
+                    </div>
+
+                </article>
+
+
+                <article class="stat-card">
+
+                    <div class="stat-icon">
+                        ✅
+                    </div>
+
+                    <div>
+                        <p>
+                            Attendance Records
+                        </p>
+
+                        <h3 id="attendance-count">
+                            0
+                        </h3>
+                    </div>
+
+                </article>
+
+
+                <article class="stat-card">
+
+                    <div class="stat-icon">
+                        🏆
+                    </div>
+
+                    <div>
+                        <p>
+                            Certificates
+                        </p>
+
+                        <h3 id="certificate-count">
+                            0
+                        </h3>
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             BROWSE EVENTS
+        ====================================== -->
+
+        <section class="dashboard-section" id="browse-section">
 
             <div class="section-heading">
-                <div>
-                    <p class="section-eyebrow">DISCOVER</p>
 
-                    <h2 id="browse-events-heading">
+                <div>
+                    <p class="eyebrow">
+                        EXPLORE
+                    </p>
+
+                    <h2>
                         Browse Upcoming Events
                     </h2>
 
                     <p>
-                        Find college events and register for the ones that interest you.
+                        Find and register for upcoming college events.
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    id="refresh-events-button"
-                    class="secondary-button"
-                >
-                    <span aria-hidden="true">↻</span>
-                    Refresh
-                </button>
             </div>
 
-            <!-- Event search and category filters -->
-            <div class="event-filters">
 
-                <label class="search-field">
-                    <span aria-hidden="true">⌕</span>
+            <!-- Search and Filter -->
+
+            <div class="search-filter-container">
+
+                <div class="search-box">
+
+                    <label for="event-search">
+                        Search Events
+                    </label>
 
                     <input
-                        type="search"
+                        type="text"
                         id="event-search"
-                        name="event-search"
-                        placeholder="Search by event, club, or venue..."
-                        aria-label="Search events by title, club, or venue"
-                        autocomplete="off"
+                        placeholder="Search by event name, club, venue..."
                     >
-                </label>
 
-                <select
-                    id="event-category"
-                    name="event-category"
-                    aria-label="Filter events by category"
-                >
-                    <option value="">All Categories</option>
-                    <option value="technical">Technical</option>
-                    <option value="cultural">Cultural</option>
-                    <option value="sports">Sports</option>
-                    <option value="workshop">Workshop</option>
-                    <option value="seminar">Seminar</option>
-                    <option value="other">Other</option>
-                </select>
+                </div>
+
+
+                <div class="filter-box">
+
+                    <label for="event-category">
+                        Filter by Category
+                    </label>
+
+                    <select id="event-category">
+
+                        <option value="">
+                            All Categories
+                        </option>
+
+                        <option value="Technical">
+                            Technical
+                        </option>
+
+                        <option value="Cultural">
+                            Cultural
+                        </option>
+
+                        <option value="Sports">
+                            Sports
+                        </option>
+
+                        <option value="Workshop">
+                            Workshop
+                        </option>
+
+                        <option value="Seminar">
+                            Seminar
+                        </option>
+
+                        <option value="Competition">
+                            Competition
+                        </option>
+
+                        <option value="Other">
+                            Other
+                        </option>
+
+                    </select>
+
+                </div>
+
 
                 <button
                     type="button"
                     id="search-events-button"
                     class="primary-button"
                 >
-                    Search Events
+                    Search
                 </button>
 
             </div>
 
-            <!-- Event loading, empty, and error messages -->
-            <p
+
+            <div
                 id="browse-events-message"
                 class="section-message"
                 role="status"
                 aria-live="polite"
-            >
-                Upcoming events will appear here.
-            </p>
+            ></div>
 
-            <!-- JavaScript inserts event cards here -->
+
+            <!-- Event Cards -->
+
             <div
                 id="browse-events-list"
-                class="event-grid"
-                aria-live="polite"
-            ></div>
+                class="events-grid"
+            >
+
+                <p class="empty-state">
+                    Loading upcoming events...
+                </p>
+
+            </div>
 
         </section>
 
-        <!-- ==================== MY REGISTRATIONS ==================== -->
-        <section
-            id="registered-events-section"
-            class="content-section"
-            aria-labelledby="registrations-heading"
-        >
+
+        <!-- =====================================
+             MY REGISTRATIONS
+        ====================================== -->
+
+        <section class="dashboard-section" id="registrations-section">
 
             <div class="section-heading">
-                <div>
-                    <p class="section-eyebrow">YOUR ACTIVITIES</p>
 
-                    <h2 id="registrations-heading">
+                <div>
+                    <p class="eyebrow">
+                        MY EVENTS
+                    </p>
+
+                    <h2>
                         My Registrations
                     </h2>
 
                     <p>
-                        View your registered events and cancel a registration
-                        when cancellation is available.
+                        View the events you have registered for.
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    id="refresh-registrations-button"
-                    class="secondary-button"
-                >
-                    <span aria-hidden="true">↻</span>
-                    Refresh
-                </button>
             </div>
 
-            <p
+
+            <div
                 id="registrations-message"
                 class="section-message"
                 role="status"
                 aria-live="polite"
-            >
-                Loading your registrations...
-            </p>
+            ></div>
 
-            <!-- JavaScript inserts registration records here -->
+
             <div
                 id="events-list"
-                class="list-container"
-                aria-live="polite"
-            ></div>
+                class="events-grid"
+            >
+
+                <p class="empty-state">
+                    Loading your registrations...
+                </p>
+
+            </div>
 
         </section>
 
-        <!-- ==================== MY ATTENDANCE ==================== -->
-        <section
-            id="attendance-section"
-            class="content-section"
-            aria-labelledby="attendance-heading"
-        >
+
+        <!-- =====================================
+             MY ATTENDANCE
+        ====================================== -->
+
+        <section class="dashboard-section" id="attendance-section">
 
             <div class="section-heading">
-                <div>
-                    <p class="section-eyebrow">PARTICIPATION</p>
 
-                    <h2 id="attendance-heading">
+                <div>
+                    <p class="eyebrow">
+                        PARTICIPATION
+                    </p>
+
+                    <h2>
                         My Attendance
                     </h2>
 
                     <p>
-                        Review attendance records for the events you have attended.
+                        Track your attendance in college events.
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    id="refresh-attendance-button"
-                    class="secondary-button"
-                >
-                    <span aria-hidden="true">↻</span>
-                    Refresh
-                </button>
             </div>
 
-            <p
+
+            <div
                 id="attendance-message"
                 class="section-message"
                 role="status"
                 aria-live="polite"
-            >
-                Loading attendance records...
-            </p>
+            ></div>
 
-            <!-- JavaScript inserts attendance records here -->
+
             <div
                 id="attendance-list"
-                class="list-container"
-                aria-live="polite"
-            ></div>
+                class="records-grid"
+            >
+
+                <p class="empty-state">
+                    Loading attendance records...
+                </p>
+
+            </div>
 
         </section>
 
-        <!-- ==================== MY CERTIFICATES ==================== -->
-        <section
-            id="certificates-section"
-            class="content-section"
-            aria-labelledby="certificates-heading"
-        >
+
+        <!-- =====================================
+             MY CERTIFICATES
+        ====================================== -->
+
+        <section class="dashboard-section" id="certificates-section">
 
             <div class="section-heading">
-                <div>
-                    <p class="section-eyebrow">ACHIEVEMENTS</p>
 
-                    <h2 id="certificates-heading">
+                <div>
+                    <p class="eyebrow">
+                        ACHIEVEMENTS
+                    </p>
+
+                    <h2>
                         My Certificates
                     </h2>
 
                     <p>
-                        View and download certificates issued to you for eligible events.
+                        Access certificates issued for your participation.
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    id="refresh-certificates-button"
-                    class="secondary-button"
-                >
-                    <span aria-hidden="true">↻</span>
-                    Refresh
-                </button>
             </div>
 
-            <p
+
+            <div
                 id="certificates-message"
                 class="section-message"
                 role="status"
                 aria-live="polite"
-            >
-                Loading certificates...
-            </p>
+            ></div>
 
-            <!-- JavaScript inserts certificates here -->
+
             <div
                 id="certificates-list"
-                class="list-container"
-                aria-live="polite"
-            ></div>
+                class="records-grid"
+            >
+
+                <p class="empty-state">
+                    Loading certificates...
+                </p>
+
+            </div>
 
         </section>
 
-        <!-- ==================== FOOTER ==================== -->
-        <footer class="dashboard-footer">
-            <p>
-                &copy; <span id="current-year"></span>
-                CampusConnect | College Event Management System
-            </p>
 
-            <a href="#dashboard-home">
-                Back to top ↑
-            </a>
-        </footer>
+        <!-- =====================================
+             QUICK NAVIGATION
+        ====================================== -->
+
+        <section class="dashboard-section quick-navigation">
+
+            <div class="section-heading">
+
+                <div>
+                    <p class="eyebrow">
+                        QUICK ACCESS
+                    </p>
+
+                    <h2>
+                        Dashboard Navigation
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="quick-links-grid">
+
+                <a
+                    href="#browse-section"
+                    class="quick-link-card"
+                >
+                    <span class="quick-link-icon">🔍</span>
+
+                    <h3>
+                        Browse Events
+                    </h3>
+
+                    <p>
+                        Discover upcoming college events.
+                    </p>
+                </a>
+
+
+                <a
+                    href="#registrations-section"
+                    class="quick-link-card"
+                >
+                    <span class="quick-link-icon">📝</span>
+
+                    <h3>
+                        My Registrations
+                    </h3>
+
+                    <p>
+                        Manage your event registrations.
+                    </p>
+                </a>
+
+
+                <a
+                    href="#attendance-section"
+                    class="quick-link-card"
+                >
+                    <span class="quick-link-icon">✅</span>
+
+                    <h3>
+                        My Attendance
+                    </h3>
+
+                    <p>
+                        Check your attendance records.
+                    </p>
+                </a>
+
+
+                <a
+                    href="#certificates-section"
+                    class="quick-link-card"
+                >
+                    <span class="quick-link-icon">🏆</span>
+
+                    <h3>
+                        My Certificates
+                    </h3>
+
+                    <p>
+                        View your earned certificates.
+                    </p>
+                </a>
+
+            </div>
+
+        </section>
 
     </main>
+
+
+    <!-- =========================================
+         FOOTER
+    ========================================== -->
+
+    <footer class="dashboard-footer">
+
+        <p>
+            © 2026 CampusConnect. All rights reserved.
+        </p>
+
+        <p>
+            Connecting Students, Clubs and Campus Events.
+        </p>
+
+    </footer>
+
+
+    <!-- JavaScript -->
+
+    <script src="script.js"></script>
+
 </body>
+
 </html>

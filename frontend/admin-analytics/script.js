@@ -268,50 +268,63 @@ function checkLogin() {
     return true;
 }
 
-async function apiRequest(url) {
-    const response = await fetch(url, {
-        method: "GET",
-        headers: getAuthHeaders()
-    });
 
-    const contentType =
-        response.headers.get("content-type") || "";
+async function apiRequest(url, method = "GET", body = null) {
+    const headers = {
+        Accept: "application/json"
+    };
+
+    const token = getToken();
+
+    if (token) {
+        headers.Authorization = `Bearer ${token}`;
+    }
+
+    if (body !== null) {
+        headers["Content-Type"] = "application/json";
+    }
+
+    let response;
+
+    try {
+        response = await fetch(url, {
+            method,
+            headers,
+            ...(body !== null ? { body: JSON.stringify(body) } : {})
+        });
+    } catch {
+        throw new Error(
+            "Cannot connect to the backend. Check that your server is running."
+        );
+    }
+
+    const text = await response.text();
 
     let data = null;
 
-    if (contentType.includes("application/json")) {
-        data = await response.json();
-    } else {
-        const responseText = await response.text();
-
-        if (responseText) {
-            data = { message: responseText };
+    if (text) {
+        try {
+            data = JSON.parse(text);
+        } catch {
+            data = { message: text };
         }
     }
 
     if (response.status === 401) {
         clearAuthData();
-
-        showMessage(
-            "Your session has expired. Please log in again.",
-            "error"
-        );
-
-        throw new Error("Unauthorized: HTTP 401");
-    }
-
-    if (response.status === 403) {
-        throw new Error(
-            "Access denied. Your account may not have administrator permissions."
-        );
+        window.location.href = LOGIN_PAGE;
+        throw new Error("Session expired. Please log in again.");
     }
 
     if (!response.ok) {
-        throw new Error(
+        const error = new Error(
             data?.message ||
             data?.error ||
-            `API request failed with HTTP ${response.status}.`
+            `Request failed (${response.status})`
         );
+
+        error.status = response.status;
+        throw error;
     }
 
     return data;
@@ -714,77 +727,130 @@ function renderPopularEvents(events) {
    9. PENDING EVENTS TABLE
 ===================================================== */
 
+
 function renderPendingEvents(events) {
-    const tbody = getElement("pending-events-body");
+    const tbody = $("pending-events-body");
 
     if (!tbody) return;
 
     tbody.replaceChildren();
 
     if (!events.length) {
-        const row = createElement("tr");
-        const cell = createElement(
-            "td",
-            "empty-state",
-            "No pending events were returned by the API."
+        renderTableMessage(
+            "pending-events-body",
+            6,
+            "No pending events were returned."
         );
-
-        cell.colSpan = 5;
-        row.appendChild(cell);
-        tbody.appendChild(row);
         return;
     }
 
     events.forEach(event => {
         const row = createElement("tr");
 
-        const titleCell = createElement(
+        const title = createElement(
             "td",
             "event-name",
-            getEventTitle(event)
+            eventTitle(event)
         );
 
-        const categoryCell = createElement(
+        const category = createElement(
             "td",
             "",
-            getEventCategory(event)
+            eventCategory(event)
         );
 
-        const dateCell = createElement(
+        const date = createElement(
             "td",
             "",
             formatDate(event.date)
         );
 
-        const venueCell = createElement(
+        const venue = createElement(
             "td",
             "",
             event.venue || "Not specified"
         );
 
-        const statusCell = createElement("td");
+        const status = createElement("td");
 
-        const status = event.approvalStatus || "pending";
-
-        statusCell.appendChild(
+        status.appendChild(
             createElement(
                 "span",
-                `status-badge ${getStatusClass(status)}`,
-                getStatusLabel(status)
+                `status-badge ${statusClass(event.approvalStatus || "pending")}`,
+                statusLabel(event.approvalStatus || "pending")
             )
         );
 
+        const actions = createElement("td");
+        actions.className = "approval-actions";
+
+        const approveButton = createElement(
+            "button",
+            "button button-primary",
+            "Approve"
+        );
+
+        const rejectButton = createElement(
+            "button",
+            "button button-danger",
+            "Reject"
+        );
+
+        approveButton.type = "button";
+        rejectButton.type = "button";
+
+        approveButton.addEventListener("click", () => {
+            reviewEvent(event._id, "approve");
+        });
+
+        rejectButton.addEventListener("click", () => {
+            reviewEvent(event._id, "reject");
+        });
+
+        actions.append(approveButton, rejectButton);
+
         row.append(
-            titleCell,
-            categoryCell,
-            dateCell,
-            venueCell,
-            statusCell
+            title,
+            category,
+            date,
+            venue,
+            status,
+            actions
         );
 
         tbody.appendChild(row);
     });
 }
+
+
+async function reviewEvent(eventId, action) {
+    const actionName = action === "approve" ? "approve" : "reject";
+
+    if (!confirm(`Are you sure you want to ${actionName} this event?`)) {
+        return;
+    }
+
+    try {
+        const data = await apiRequest(
+            `${API_BASE_URL}/events/${eventId}/${action}`,
+            "PATCH"
+        );
+
+        showMessage(
+            data.message || `Event ${actionName}d successfully.`,
+            "success"
+        );
+
+        await loadAnalytics();
+
+    } catch (error) {
+        console.error("Event approval error:", error);
+
+        showMessage(error.message, "error");
+    }
+}
+
+
 
 function updatePendingCount(count) {
     const element = getElement("pending-count");
@@ -1013,3 +1079,287 @@ function setupLogout() {
         window.location.href = "../login/index.html";
     });
 }
+
+
+let facultyClubs = [];
+
+async function loadFacultyClubs() {
+    const container = $("clubs-container");
+
+    if (!container) return;
+
+    container.textContent = "Loading clubs...";
+
+    try {
+        const data = await apiRequest(
+            `${API_BASE_URL}/faculty/clubs`
+        );
+
+        facultyClubs = data.clubs || [];
+
+        container.replaceChildren();
+
+        if (!facultyClubs.length) {
+            container.textContent = "No clubs assigned to this faculty account.";
+            return;
+        }
+
+        facultyClubs.forEach(club => {
+            const card = createElement("div", "club-card");
+
+            const heading = createElement("h3", "", club.name);
+
+            const description = createElement(
+                "p",
+                "",
+                club.description || "No description"
+            );
+
+            const category = createElement(
+                "p",
+                "",
+                `Category: ${club.category || "N/A"}`
+            );
+
+            const president = createElement(
+                "p",
+                "",
+                club.president
+                    ? `President: ${club.president.name} (${club.president.email})`
+                    : "No president appointed"
+            );
+
+            const studentInput = createElement("input");
+            studentInput.type = "text";
+            studentInput.placeholder = "Enter student's MongoDB User ID";
+
+            const appointButton = createElement(
+                "button",
+                "button button-primary",
+                "Appoint President"
+            );
+
+            appointButton.type = "button";
+
+            appointButton.addEventListener("click", () => {
+                appointClubPresident(club._id, studentInput.value.trim());
+            });
+
+            const removeButton = createElement(
+                "button",
+                "button button-danger",
+                "Remove President"
+            );
+
+            removeButton.type = "button";
+            removeButton.disabled = !club.president;
+
+            removeButton.addEventListener("click", () => {
+                removeClubPresident(club._id);
+            });
+
+            const historyButton = createElement(
+                "button",
+                "button button-secondary",
+                "View President History"
+            );
+
+            historyButton.type = "button";
+
+            historyButton.addEventListener("click", () => {
+                loadPresidentHistory(club._id);
+            });
+
+            card.append(
+                heading,
+                description,
+                category,
+                president,
+                studentInput,
+                appointButton,
+                removeButton,
+                historyButton
+            );
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        container.textContent = error.message;
+        showMessage(error.message, "error");
+    }
+}
+
+async function createClub(event) {
+    event.preventDefault();
+
+    const club = {
+        name: $("club-name").value.trim(),
+        description: $("club-description").value.trim(),
+        category: $("club-category").value.trim()
+    };
+
+    try {
+        const data = await apiRequest(
+            `${API_BASE_URL}/faculty/clubs`,
+            "POST",
+            club
+        );
+
+        showMessage(data.message || "Club created successfully.");
+
+        $("create-club-form").reset();
+
+        await loadFacultyClubs();
+
+    } catch (error) {
+        showMessage(error.message, "error");
+    }
+}
+
+async function appointClubPresident(clubId, studentId) {
+    if (!studentId) {
+        showMessage("Enter a valid student's MongoDB User ID.", "error");
+        return;
+    }
+
+    if (!confirm("Appoint this student as club president?")) return;
+
+    try {
+        const data = await apiRequest(
+            `${API_BASE_URL}/faculty/clubs/${clubId}/appoint-president`,
+            "POST",
+            { studentId }
+        );
+
+        showMessage(
+            `${data.message}. President ID: ${data.president?.presidentId || "Created"}`
+        );
+
+        await loadFacultyClubs();
+
+    } catch (error) {
+        showMessage(error.message, "error");
+    }
+}
+
+async function removeClubPresident(clubId) {
+    if (!confirm("Remove the current club president?")) return;
+
+    try {
+        const data = await apiRequest(
+            `${API_BASE_URL}/faculty/clubs/${clubId}/remove-president`,
+            "DELETE"
+        );
+
+        showMessage(data.message || "President removed successfully.");
+
+        await loadFacultyClubs();
+
+    } catch (error) {
+        showMessage(error.message, "error");
+    }
+}
+
+async function loadPresidentHistory(clubId) {
+    const container = $("president-history-container");
+
+    if (!container) return;
+
+    container.textContent = "Loading president history...";
+
+    try {
+        const data = await apiRequest(
+            `${API_BASE_URL}/faculty/clubs/${clubId}/president-history`
+        );
+
+        container.replaceChildren();
+
+        const heading = createElement(
+            "h3",
+            "",
+            `President History - ${data.club?.name || "Club"}`
+        );
+
+        container.appendChild(heading);
+
+        if (!data.history?.length) {
+            container.appendChild(
+                createElement("p", "", "No appointment history found.")
+            );
+            return;
+        }
+
+        data.history.forEach(item => {
+            const student = item.student || {};
+
+            const entry = createElement("div", "data-card");
+
+            entry.appendChild(
+                createElement(
+                    "strong",
+                    "",
+                    student.name || "Unknown student"
+                )
+            );
+
+            entry.appendChild(
+                createElement(
+                    "p",
+                    "",
+                    `President ID: ${item.presidentId || "N/A"}`
+                )
+            );
+
+            entry.appendChild(
+                createElement(
+                    "p",
+                    "",
+                    `Status: ${item.status || "Unknown"}`
+                )
+            );
+
+            entry.appendChild(
+                createElement(
+                    "p",
+                    "",
+                    `Appointed: ${formatDate(item.appointedAt)}`
+                )
+            );
+
+            entry.appendChild(
+                createElement(
+                    "p",
+                    "",
+                    `Removed: ${formatDate(item.removedAt)}`
+                )
+            );
+
+            container.appendChild(entry);
+        });
+
+    } catch (error) {
+        container.textContent = error.message;
+    }
+}
+
+// Connect the faculty management controls.
+document.addEventListener("DOMContentLoaded", () => {
+    $("create-club-form")?.addEventListener(
+        "submit",
+        createClub
+    );
+
+    $("refresh-clubs-button")?.addEventListener(
+        "click",
+        loadFacultyClubs
+    );
+
+    const role = getStoredUser()?.role;
+
+    // Faculty-only API: don't call this as a dean or superadmin.
+    if (role === "faculty") {
+        loadFacultyClubs();
+    }
+});
+

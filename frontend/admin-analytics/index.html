@@ -4,320 +4,442 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta
-        name="description"
-        content="CampusConnect admin analytics dashboard for monitoring college events, registrations, and attendance."
-    >
-    <meta name="theme-color" content="#5145cd">
 
-    <title>Admin Analytics | CampusConnect</title>
+    <title>CampusConnect | Admin Analytics</title>
 
-    <!-- Admin analytics stylesheet -->
-    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="style.css">
 
-    <!-- Load JavaScript after HTML parsing -->
-    <script src="./script.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
-    <div class="dashboard-layout">
 
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <a href="./index.html" class="brand" aria-label="CampusConnect Admin Dashboard">
-                <span class="brand-icon">C</span>
+    <!-- ======================================
+         SIDEBAR
+    ======================================= -->
 
-                <span>
-                    <strong>CampusConnect</strong>
-                    <small>Event Management</small>
-                </span>
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-logo">CC</div>
+
+            <div>
+                <h2>CampusConnect</h2>
+                <p>Management Portal</p>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="#overview" class="nav-link active">
+                <span>📊</span>
+                Overview
             </a>
 
-            <div class="sidebar-label">ADMINISTRATION</div>
+            <a href="#pending-approvals" class="nav-link">
+                <span>⏳</span>
+                Pending Approvals
+            </a>
 
-            <nav class="sidebar-nav" aria-label="Main navigation">
-                <a href="./index.html" class="nav-link active" aria-current="page">
-                    <span class="nav-icon" aria-hidden="true">▦</span>
-                    Analytics Dashboard
-                </a>
+            <a href="#club-management" class="nav-link">
+                <span>🏛️</span>
+                Club Management
+            </a>
 
-                <a href="../student-dashboard/index.html" class="nav-link">
-                    <span class="nav-icon" aria-hidden="true">◉</span>
-                    Student Dashboard
-                </a>
-            </nav>
+            <a href="#analytics" class="nav-link">
+                <span>📈</span>
+                Event Analytics
+            </a>
 
-            <!-- Administrator profile and logout -->
-            <div class="sidebar-bottom">
-                <div class="admin-profile">
-                    <div class="admin-avatar" id="admin-avatar">A</div>
+        </nav>
 
-                    <div class="admin-info">
-                        <strong id="admin-name">Administrator</strong>
-                        <small id="admin-role">Admin</small>
-                    </div>
+        <div class="sidebar-bottom">
+            <button id="logout-button" class="logout-button" type="button">
+                🚪 Logout
+            </button>
+        </div>
+
+    </aside>
+
+
+    <!-- ======================================
+         MAIN CONTENT
+    ======================================= -->
+
+    <main class="main-content">
+
+        <!-- HEADER -->
+
+        <header class="topbar">
+
+            <div>
+                <h1>Dashboard</h1>
+                <p>Manage events, clubs and campus activities.</p>
+            </div>
+
+            <div class="admin-profile">
+                <div class="profile-avatar">A</div>
+
+                <div>
+                    <strong id="admin-name">Administrator</strong>
+                    <p id="admin-role">Admin</p>
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- ======================================
+             OVERVIEW
+        ======================================= -->
+
+        <section id="overview" class="dashboard-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Overview</h2>
+                    <p>Campus event statistics at a glance.</p>
                 </div>
 
                 <button
-                    id="logout-button"
-                    class="logout-button"
                     type="button"
+                    class="button button-secondary"
+                    id="refresh-dashboard-button"
                 >
-                    <span aria-hidden="true">↪</span>
-                    Logout
+                    ↻ Refresh
                 </button>
             </div>
-        </aside>
 
-        <!-- Main dashboard -->
-        <main class="main-content">
 
-            <!-- Page heading -->
-            <header class="topbar">
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">📅</div>
+
+                    <div>
+                        <p>Total Events</p>
+                        <h2 id="total-events">0</h2>
+                    </div>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">👥</div>
+
+                    <div>
+                        <p>Total Registrations</p>
+                        <h2 id="total-registrations">0</h2>
+                    </div>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-icon green">✅</div>
+
+                    <div>
+                        <p>Completed Events</p>
+                        <h2 id="completed-events">0</h2>
+                    </div>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">⏳</div>
+
+                    <div>
+                        <p>Pending Approvals</p>
+                        <h2 id="pending-events">0</h2>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ======================================
+             PENDING APPROVALS
+        ======================================= -->
+
+        <section
+            id="pending-approvals"
+            class="dashboard-section panel table-panel"
+        >
+
+            <div class="panel-header">
+
                 <div>
-                    <p class="eyebrow">OVERVIEW</p>
+                    <h2>Pending Event Approvals</h2>
 
-                    <h1>Analytics Dashboard</h1>
-
-                    <p class="page-subtitle">
-                        Monitor college events, registrations and attendance.
+                    <p>
+                        Review events submitted by club presidents.
                     </p>
                 </div>
 
                 <button
-                    id="refresh-button"
-                    class="button button-secondary"
                     type="button"
+                    class="button button-secondary"
+                    id="refresh-pending-button"
                 >
-                    <span aria-hidden="true">↻</span>
-                    Refresh Data
+                    ↻ Refresh
                 </button>
-            </header>
 
-            <!-- Global success and error messages -->
+            </div>
+
+
+            <div class="table-responsive">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Venue</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="pending-events-body">
+
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                Loading pending events...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- ======================================
+             CLUB MANAGEMENT
+        ======================================= -->
+
+        <section
+            id="club-management"
+            class="dashboard-section panel"
+        >
+
+            <div class="panel-header">
+
+                <div>
+                    <h2>Club Management</h2>
+
+                    <p>
+                        Create clubs and manage student presidents.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    class="button button-secondary"
+                    id="refresh-clubs-button"
+                >
+                    ↻ Refresh Clubs
+                </button>
+
+            </div>
+
+
+            <!-- CREATE CLUB FORM -->
+
+            <div class="form-container">
+
+                <h3>Create New Club</h3>
+
+                <form id="create-club-form">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="club-name">
+                                Club Name
+                            </label>
+
+                            <input
+                                type="text"
+                                id="club-name"
+                                placeholder="Enter club name"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="club-category">
+                                Category
+                            </label>
+
+                            <input
+                                type="text"
+                                id="club-category"
+                                placeholder="Technology, Cultural, Sports..."
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="club-description">
+                            Club Description
+                        </label>
+
+                        <textarea
+                            id="club-description"
+                            rows="3"
+                            placeholder="Describe the club and its activities..."
+                            required
+                        ></textarea>
+
+                    </div>
+
+
+                    <button
+                        type="submit"
+                        class="button button-primary"
+                    >
+                        + Create Club
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- CLUB LIST -->
+
+            <div class="club-list-section">
+
+                <h3>Assigned Clubs</h3>
+
+                <div id="clubs-container" class="clubs-grid">
+
+                    <p class="empty-state">
+                        Loading clubs...
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- PRESIDENT HISTORY -->
+
             <div
-                id="page-message"
-                class="message"
-                role="status"
-                aria-live="polite"
-                hidden
-            ></div>
-
-            <!-- Summary statistics -->
-            <section
-                class="stats-grid"
-                aria-label="Event statistics"
-            >
-                <article class="stat-card">
-                    <div class="stat-top">
-                        <span class="stat-label">Total Events</span>
-                        <span class="stat-icon purple" aria-hidden="true">▦</span>
-                    </div>
-
-                    <h2 id="total-events">—</h2>
-
-                    <p class="stat-description">
-                        Events in the system
-                    </p>
-                </article>
-
-                <article class="stat-card">
-                    <div class="stat-top">
-                        <span class="stat-label">Pending Approvals</span>
-                        <span class="stat-icon orange" aria-hidden="true">◷</span>
-                    </div>
-
-                    <h2 id="pending-events">—</h2>
-
-                    <p class="stat-description">
-                        Events awaiting review
-                    </p>
-                </article>
-
-                <article class="stat-card">
-                    <div class="stat-top">
-                        <span class="stat-label">Registrations</span>
-                        <span class="stat-icon blue" aria-hidden="true">♙</span>
-                    </div>
-
-                    <h2 id="total-registrations">—</h2>
-
-                    <p class="stat-description">
-                        Event registration records
-                    </p>
-                </article>
-
-                <article class="stat-card">
-                    <div class="stat-top">
-                        <span class="stat-label">Attendance</span>
-                        <span class="stat-icon green" aria-hidden="true">✓</span>
-                    </div>
-
-                    <h2 id="total-attendance">—</h2>
-
-                    <p class="stat-description">
-                        Recorded attendance
-                    </p>
-                </article>
-            </section>
-
-            <!-- Analytics charts -->
-            <section
-                class="charts-grid"
-                aria-label="Event analytics charts"
+                id="president-history-section"
+                class="history-section"
             >
 
-                <!-- Event performance chart -->
-                <article class="panel">
-                    <div class="panel-header">
-                        <div>
-                            <h2>Event Performance</h2>
+                <h3>President Appointment History</h3>
 
-                            <p>
-                                Registration and attendance by event
-                            </p>
-                        </div>
-                    </div>
+                <div id="president-history-container">
 
-                    <div
-                        id="performance-chart"
-                        class="chart-area"
-                        aria-live="polite"
-                    >
-                        <p class="empty-state">
-                            Loading event performance...
-                        </p>
-                    </div>
+                    <p class="empty-state">
+                        Select a club and click View History.
+                    </p>
 
-                    <div class="chart-legend">
-                        <span>
-                            <i
-                                class="legend-dot registrations-dot"
-                                aria-hidden="true"
-                            ></i>
-                            Registrations
-                        </span>
-
-                        <span>
-                            <i
-                                class="legend-dot attendance-dot"
-                                aria-hidden="true"
-                            ></i>
-                            Attendance
-                        </span>
-                    </div>
-                </article>
-
-                <!-- Event approval status chart -->
-                <article class="panel">
-                    <div class="panel-header">
-                        <div>
-                            <h2>Event Overview</h2>
-
-                            <p>
-                                Current event approval statuses
-                            </p>
-                        </div>
-                    </div>
-
-                    <div
-                        id="status-chart"
-                        class="status-chart"
-                        aria-live="polite"
-                    >
-                        <p class="empty-state">
-                            Loading event statuses...
-                        </p>
-                    </div>
-                </article>
-
-            </section>
-
-            <!-- Popular events table -->
-            <section class="panel table-panel">
-                <div class="panel-header">
-                    <div>
-                        <h2>Popular Events</h2>
-
-                        <p>
-                            Events ranked by registration activity when available
-                        </p>
-                    </div>
                 </div>
 
-                <div class="table-wrapper">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th scope="col">Event</th>
-                                <th scope="col">Category</th>
-                                <th scope="col">Registrations</th>
-                                <th scope="col">Status</th>
-                            </tr>
-                        </thead>
+            </div>
 
-                        <tbody id="popular-events-body">
-                            <tr>
-                                <td colspan="4" class="empty-state">
-                                    Loading popular events...
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+        </section>
 
-            <!-- Pending event approvals table -->
-            <section class="panel table-panel">
-                <div class="panel-header">
-                    <div>
-                        <h2>Pending Event Approvals</h2>
 
-                        <p>
-                            Events awaiting an administrator's review
-                        </p>
-                    </div>
+        <!-- ======================================
+             ANALYTICS
+        ======================================= -->
 
-                    <span
-                        id="pending-count"
-                        class="count-badge"
-                        aria-label="Number of pending events"
-                    >0</span>
+        <section
+            id="analytics"
+            class="dashboard-section panel"
+        >
+
+            <div class="panel-header">
+
+                <div>
+                    <h2>Event Analytics</h2>
+
+                    <p>
+                        Monitor event performance and participation.
+                    </p>
                 </div>
 
-                <div class="table-wrapper">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th scope="col">Event</th>
-                                <th scope="col">Category</th>
-                                <th scope="col">Date</th>
-                                <th scope="col">Venue</th>
-                                <th scope="col">Status</th>
-                            </tr>
-                        </thead>
+            </div>
 
-                        <tbody id="pending-events-body">
-                            <tr>
-                                <td colspan="5" class="empty-state">
-                                    Loading pending events...
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+
+            <div class="charts-grid">
+
+                <div class="chart-card">
+
+                    <h3>Event Overview</h3>
+
+                    <canvas id="eventChart"></canvas>
+
                 </div>
-            </section>
 
-            <!-- Footer -->
-            <footer class="footer">
-                <span>CampusConnect · Admin Analytics</span>
 
-                <span>
-                    © <span id="current-year"></span>
-                </span>
-            </footer>
+                <div class="chart-card">
 
-        </main>
-    </div>
+                    <h3>Event Categories</h3>
+
+                    <canvas id="categoryChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ======================================
+             MESSAGE CONTAINER
+        ======================================= -->
+
+        <div
+            id="dashboard-message"
+            class="dashboard-message"
+            role="status"
+            aria-live="polite"
+        ></div>
+
+
+        <!-- FOOTER -->
+
+        <footer class="dashboard-footer">
+
+            <p>
+                © 2026 CampusConnect. All rights reserved.
+            </p>
+
+            <p>
+                College Event Management System
+            </p>
+
+        </footer>
+
+    </main>
+
+
+    <!-- ======================================
+         JAVASCRIPT
+    ======================================= -->
+
+    <script src="script.js"></script>
+
 </body>
 </html>

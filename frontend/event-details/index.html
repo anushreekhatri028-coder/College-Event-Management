@@ -4,153 +4,282 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta
-        name="description"
-        content="View event details, check event availability, and register for CampusConnect college events."
-    >
-
     <title>Event Details | CampusConnect</title>
 
     <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
 </head>
 
 <body>
-    <header class="details-header">
-        <a class="brand" href="../student-dashboard/index.html">
-            <span class="brand-logo" aria-hidden="true">C</span>
-            <span>
-                <strong>CampusConnect</strong>
-                <small>College Event Management</small>
-            </span>
-        </a>
 
-        <a
-            class="back-link"
-            href="../student-dashboard/index.html#browse-events-section"
-        >
-            &larr; Back to Events
-        </a>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <a href="../student-dashboard/index.html" class="logo">
+                CampusConnect
+            </a>
+
+            <nav class="navigation">
+                <a href="../student-dashboard/index.html">
+                    Dashboard
+                </a>
+
+                <button id="back-button" class="back-button" type="button">
+                    Go Back
+                </button>
+            </nav>
+        </div>
     </header>
 
-    <main class="details-main">
-        <p class="eyebrow">EVENT INFORMATION</p>
-        <h1>Event Details</h1>
-        <p class="intro">
-            Explore the event information below before registering.
-        </p>
 
-        <p
-            id="details-message"
-            class="message info"
-            role="status"
-            aria-live="polite"
-        >
-            Loading event details...
-        </p>
+    <!-- Main Content -->
+    <main class="main-container">
 
-        <article id="event-details-card" class="details-card" hidden>
-            <div class="event-heading">
-                <div class="event-heading-main">
+        <div class="page-heading">
+            <p class="eyebrow">CAMPUSCONNECT</p>
+            <h1>Event Details</h1>
+            <p>
+                Explore event information, registration status and other details.
+            </p>
+        </div>
+
+
+        <!-- Message -->
+        <div id="page-message" class="message" role="status"></div>
+
+
+        <!-- Loading -->
+        <section id="loading-section" class="loading-section">
+            <div class="loader"></div>
+            <p>Loading event details...</p>
+        </section>
+
+
+        <!-- Event Details -->
+        <section id="event-details-section" class="event-details-section" hidden>
+
+            <div class="event-header">
+                <div>
                     <span id="event-category" class="category-badge">
-                        Event
+                        Category
                     </span>
-                    <h2 id="event-title">Event title</h2>
+
+                    <h2 id="event-title">Event Title</h2>
+
+                    <p id="event-description" class="event-description">
+                        Event description will appear here.
+                    </p>
                 </div>
 
-                <span
-                    id="event-status"
-                    class="status-badge"
-                >
+                <span id="event-status" class="status-badge">
                     Scheduled
                 </span>
             </div>
 
-            <div class="details-divider"></div>
 
-            <section class="description-section">
-                <h3>About this event</h3>
-                <p id="event-description">
-                    Event description will appear here.
-                </p>
-            </section>
+            <!-- Event Information -->
+            <div class="details-grid">
 
-            <section class="information-grid" aria-label="Event information">
-                <div class="information-item">
-                    <span class="information-label">Date and time</span>
-                    <p id="event-date">Not available</p>
-                </div>
+                <article class="detail-card">
+                    <span class="detail-icon">📅</span>
+                    <div>
+                        <h3>Date and Time</h3>
+                        <p id="event-date">Not available</p>
+                    </div>
+                </article>
 
-                <div class="information-item">
-                    <span class="information-label">Venue</span>
-                    <p id="event-venue">Not announced</p>
-                </div>
+                <article class="detail-card">
+                    <span class="detail-icon">📍</span>
+                    <div>
+                        <h3>Venue</h3>
+                        <p id="event-venue">Not available</p>
+                    </div>
+                </article>
 
-                <div class="information-item">
-                    <span class="information-label">Category</span>
-                    <p id="event-category-detail">Not specified</p>
-                </div>
+                <article class="detail-card">
+                    <span class="detail-icon">🏛️</span>
+                    <div>
+                        <h3>Organizing Club</h3>
+                        <p id="event-club">Not available</p>
+                    </div>
+                </article>
 
-                <div class="information-item">
-                    <span class="information-label">Organizing club</span>
-                    <p id="event-club">Not specified</p>
-                </div>
+                <article class="detail-card">
+                    <span class="detail-icon">👥</span>
+                    <div>
+                        <h3>Event Capacity</h3>
+                        <p id="event-capacity">Not available</p>
+                    </div>
+                </article>
 
-                <div class="information-item">
-                    <span class="information-label">Capacity</span>
-                    <p id="event-capacity">Not specified</p>
-                </div>
+                <article class="detail-card">
+                    <span class="detail-icon">✅</span>
+                    <div>
+                        <h3>Approval Status</h3>
+                        <p id="event-approval">Not available</p>
+                    </div>
+                </article>
 
-                <div class="information-item">
-                    <span class="information-label">Approval status</span>
-                    <p id="event-approval-status">Not specified</p>
-                </div>
+                <article class="detail-card">
+                    <span class="detail-icon">📌</span>
+                    <div>
+                        <h3>Event Status</h3>
+                        <p id="event-status-detail">Not available</p>
+                    </div>
+                </article>
 
-                <div class="information-item">
-                    <span class="information-label">Organizer</span>
-                    <p id="event-organizer">Not specified</p>
-                </div>
-            </section>
-
-            <div class="details-actions">
-                <button
-                    type="button"
-                    id="register-button"
-                    class="primary-button"
-                    disabled
-                >
-                    Loading...
-                </button>
-
-                <a
-                    class="secondary-button"
-                    href="../student-dashboard/index.html#browse-events-section"
-                >
-                    Browse Other Events
-                </a>
             </div>
 
-            <p
-                id="registration-message"
-                class="message"
-                role="status"
-                aria-live="polite"
-            ></p>
-        </article>
 
-        <div id="not-found-actions" class="not-found-actions" hidden>
+            <!-- Registration Section -->
+            <section class="registration-section">
+
+                <div>
+                    <h2>Event Registration</h2>
+
+                    <p id="registration-description">
+                        Check your registration status for this event.
+                    </p>
+
+                    <p id="registration-status" class="registration-status">
+                        Checking registration...
+                    </p>
+                </div>
+
+                <div class="registration-actions">
+
+                    <button
+                        id="register-button"
+                        class="primary-button"
+                        type="button"
+                        hidden
+                    >
+                        Register for Event
+                    </button>
+
+                    <button
+                        id="cancel-registration-button"
+                        class="danger-button"
+                        type="button"
+                        hidden
+                    >
+                        Cancel Registration
+                    </button>
+
+                    <button
+                        id="waitlist-button"
+                        class="secondary-button"
+                        type="button"
+                        hidden
+                    >
+                        Join Waitlist
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- Feedback Section -->
+            <section class="feedback-section">
+
+                <div class="section-heading">
+                    <h2>Event Feedback</h2>
+                    <p>
+                        Share your experience after attending the event.
+                    </p>
+                </div>
+
+                <form id="feedback-form">
+
+                    <div class="form-group">
+                        <label for="feedback-rating">
+                            Your Rating
+                        </label>
+
+                        <select id="feedback-rating" required>
+                            <option value="">Select rating</option>
+                            <option value="5">5 - Excellent</option>
+                            <option value="4">4 - Very Good</option>
+                            <option value="3">3 - Good</option>
+                            <option value="2">2 - Average</option>
+                            <option value="1">1 - Poor</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="feedback-comment">
+                            Your Comments
+                        </label>
+
+                        <textarea
+                            id="feedback-comment"
+                            rows="4"
+                            placeholder="Write your feedback..."
+                            required
+                        ></textarea>
+                    </div>
+
+                    <button
+                        type="submit"
+                        id="submit-feedback-button"
+                        class="primary-button"
+                    >
+                        Submit Feedback
+                    </button>
+
+                </form>
+
+                <div id="feedback-message" class="message" role="status"></div>
+
+            </section>
+
+
+            <!-- Feedback Summary -->
+            <section class="feedback-summary-section">
+
+                <h2>Event Reviews</h2>
+
+                <div id="feedback-summary">
+                    <p>Feedback summary will appear here.</p>
+                </div>
+
+                <div id="feedback-list" class="feedback-list"></div>
+
+            </section>
+
+        </section>
+
+
+        <!-- Error Section -->
+        <section id="error-section" class="error-section" hidden>
+
+            <h2>Event Not Found</h2>
+
+            <p id="error-message">
+                We could not load this event.
+            </p>
+
             <a
+                href="../student-dashboard/index.html"
                 class="primary-button"
-                href="../student-dashboard/index.html#browse-events-section"
             >
-                Return to Events
+                Back to Dashboard
             </a>
-        </div>
 
-        <footer>
-            &copy; <span id="current-year"></span>
-            CampusConnect | College Event Management System
-        </footer>
+        </section>
+
     </main>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>
+            © 2026 CampusConnect. All rights reserved.
+        </p>
+    </footer>
+
+
+    <script src="script.js"></script>
+
 </body>
 </html>
