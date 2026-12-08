@@ -135,7 +135,7 @@ const generateCertificate = async (req, res) => {
             .fontSize(30)
             .text("CERTIFICATE OF PARTICIPATION", 50, 100, {
                 align: "center",
-                width: 692
+                width: 742
             });
 
         doc.fillColor("#555555")
@@ -143,7 +143,7 @@ const generateCertificate = async (req, res) => {
             .fontSize(16)
             .text("This certificate is proudly presented to", 50, 175, {
                 align: "center",
-                width: 692
+                width: 742
             });
 
         // Student name
@@ -152,7 +152,7 @@ const generateCertificate = async (req, res) => {
             .fontSize(28)
             .text(student.name || "Student", 50, 220, {
                 align: "center",
-                width: 692
+                width: 742
             });
 
         // Event title
@@ -161,7 +161,7 @@ const generateCertificate = async (req, res) => {
             .fontSize(16)
             .text("for successfully participating in", 50, 280, {
                 align: "center",
-                width: 692
+                width: 742
             });
 
         doc.fillColor("#243B64")
@@ -169,7 +169,7 @@ const generateCertificate = async (req, res) => {
             .fontSize(23)
             .text(event.title, 70, 320, {
                 align: "center",
-                width: 652
+                width: 702
             });
 
         // Certificate reference
@@ -182,7 +182,7 @@ const generateCertificate = async (req, res) => {
                 400,
                 {
                     align: "center",
-                    width: 692
+                    width: 742
                 }
             );
 
@@ -192,7 +192,7 @@ const generateCertificate = async (req, res) => {
             420,
             {
                 align: "center",
-                width: 692
+                width: 742
             }
         );
 

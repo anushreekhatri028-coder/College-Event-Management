@@ -1,6 +1,12 @@
 const Club = require("../models/club.model");
 const Event = require("../models/event.model");
 const User = require("../models/user.model");
+const Registration = require("../models/registration.model");
+const Waitlist = require("../models/waitlist.model");
+const Attendance = require("../models/attendance.model");
+const Feedback = require("../models/feedback.model");
+const Certificate = require("../models/certificate.model");
+const PresidentAssignment = require("../models/presidentAssignment.model");
 
 // CREATE CLUB
 const createClub = async (req, res) => {
@@ -13,9 +19,9 @@ const createClub = async (req, res) => {
             facultyCoordinator
         } = req.body;
 
-        if (!name || !description || !category || !president) {
+        if (!name || !description || !category || !president || !facultyCoordinator) {
             return res.status(400).json({
-                message: "Name, description, category and president are required"
+                message: "Name, description, category, president and facultyCoordinator are required"
             });
         }
 
@@ -34,6 +40,15 @@ const createClub = async (req, res) => {
         if (!presidentUser) {
             return res.status(404).json({
                 message: "President not found"
+            });
+        }
+
+        // Check whether faculty coordinator exists and has faculty role
+        const facultyUser = await User.findById(facultyCoordinator);
+
+        if (!facultyUser || facultyUser.role !== "faculty") {
+            return res.status(400).json({
+                message: "A valid faculty coordinator is required"
             });
         }
 
@@ -145,7 +160,7 @@ const updateClub = async (req, res) => {
         // Organizer can update only their own club
         if (
             req.user.role === "organizer" &&
-            club.president.toString() !== req.user.userId
+            club.president?.toString() !== req.user.userId
         ) {
             return res.status(403).json({
                 message: "You can only update your own club"
@@ -174,14 +189,17 @@ const updateClub = async (req, res) => {
             }
         }
 
+        const updateData = {};
+        if (name !== undefined) updateData.name = name;
+        if (description !== undefined) updateData.description = description;
+        if (category !== undefined) updateData.category = category;
+        if (facultyCoordinator !== undefined && req.user.role !== "organizer") {
+            updateData.facultyCoordinator = facultyCoordinator;
+        }
+
         const updatedClub = await Club.findByIdAndUpdate(
             req.params.id,
-            {
-                name,
-                description,
-                category,
-                facultyCoordinator
-            },
+            updateData,
             {
                 new: true,
                 runValidators: true
@@ -281,6 +299,28 @@ const deleteClub = async (req, res) => {
                 message: "Club not found"
             });
         }
+
+        const clubEvents = await Event.find({ club: club._id }).select("_id");
+        const eventIds = clubEvents.map((e) => e._id);
+
+        if (eventIds.length > 0) {
+            await Promise.all([
+                Registration.deleteMany({ event: { $in: eventIds } }),
+                Waitlist.deleteMany({ event: { $in: eventIds } }),
+                Attendance.deleteMany({ event: { $in: eventIds } }),
+                Feedback.deleteMany({ event: { $in: eventIds } }),
+                Certificate.deleteMany({ event: { $in: eventIds } })
+            ]);
+        }
+
+        if (club.president) {
+            await User.updateOne(
+                { _id: club.president, role: "organizer" },
+                { $set: { role: "student", presidentId: null } }
+            );
+        }
+
+        await PresidentAssignment.deleteMany({ club: club._id });
 
         // Delete all events belonging to this club
         await Event.deleteMany({

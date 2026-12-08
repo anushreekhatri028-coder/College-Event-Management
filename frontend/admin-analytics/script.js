@@ -22,8 +22,11 @@ your existing login implementation.
 const API_BASE_URL = "http://localhost:5000/api";
 
 const API = {
-    events: `${API_BASE_URL}/events`,
-    pendingEvents: `${API_BASE_URL}/events/pending`
+    events: `${API_BASE_URL}/events?limit=100`,
+    pendingEvents: `${API_BASE_URL}/events/pending`,
+    adminDashboard: `${API_BASE_URL}/admin/dashboard`,
+    popularEvents: `${API_BASE_URL}/admin/popular-events`,
+    eventAnalytics: (eventId) => `${API_BASE_URL}/analytics/event/${encodeURIComponent(eventId)}`
 };
 
 const state = {
@@ -413,11 +416,15 @@ async function loadAnalytics() {
 
     const results = await Promise.allSettled([
         apiRequest(API.events),
-        apiRequest(API.pendingEvents)
+        apiRequest(API.pendingEvents),
+        apiRequest(API.adminDashboard),
+        apiRequest(API.popularEvents)
     ]);
 
     const eventsResult = results[0];
     const pendingResult = results[1];
+    const dashboardResult = results[2];
+    const popularResult = results[3];
 
     let failures = 0;
 
@@ -428,9 +435,42 @@ async function loadAnalytics() {
         ]);
 
         renderDashboardStats(state.events, null);
-        renderPopularEvents(state.events);
-        renderPerformanceChart(state.events);
+        const popularEvents = popularResult?.status === "fulfilled"
+            ? getArray(popularResult.value, ["events"]).map(item =>
+                item?.event ? { ...item.event, registrationCount: item.registrationCount } : item
+            ).filter(Boolean)
+            : [];
+        renderPopularEvents(popularEvents.length ? popularEvents : state.events);
+
+        const chartCandidates = state.events.slice(0, 6);
+        const analyticsResults = await Promise.allSettled(
+            chartCandidates.map(ev => ev?._id ? apiRequest(API.eventAnalytics(ev._id)) : Promise.resolve(null))
+        );
+        const enrichedChartEvents = chartCandidates.map((ev, idx) => {
+            const res = analyticsResults[idx];
+            if (res?.status === "fulfilled" && res.value?.analytics) {
+                return {
+                    ...ev,
+                    registrationCount: res.value.analytics.totalRegistrations,
+                    attendanceCount: res.value.analytics.totalAttendance
+                };
+            }
+            return ev;
+        });
+        renderPerformanceChart(enrichedChartEvents);
         renderEventStatusChart(state.events);
+
+        if (dashboardResult?.status === "fulfilled" && dashboardResult.value) {
+            if (dashboardResult.value.totalEvents != null) {
+                updateStat("total-events", dashboardResult.value.totalEvents);
+            }
+            if (dashboardResult.value.totalRegistrations != null) {
+                updateStat("total-registrations", dashboardResult.value.totalRegistrations);
+            }
+            if (dashboardResult.value.totalAttendance != null) {
+                updateStat("total-attendance", dashboardResult.value.totalAttendance);
+            }
+        }
     } else {
         failures++;
 
@@ -472,7 +512,7 @@ async function loadAnalytics() {
 
     if (failures === 0) {
         showMessage(
-            "Event data loaded. Registration and attendance totals appear only when supported by the returned data.",
+            "Analytics data loaded successfully.",
             "success"
         );
     } else {

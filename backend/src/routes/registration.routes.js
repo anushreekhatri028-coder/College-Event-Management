@@ -10,13 +10,15 @@ const {
 
 const protect = require("../middleware/auth.middleware");
 const authorize = require("../middleware/role.middleware");
+const validateObjectId = require("../middleware/validateObjectId.middleware");
 
 const router = express.Router();
 
 router.post(
     "/events/:eventId/register",
     protect,
-    authorize("student"),
+    authorize("student", "organizer"),
+    validateObjectId("eventId"),
     registerForEvent
 );
 
@@ -29,20 +31,22 @@ router.get(
         "dean",
         "superadmin"
     ),
+    validateObjectId("eventId"),
     getParticipants
 );
 
 router.delete(
     "/events/:eventId/register",
     protect,
-    authorize("student"),
+    authorize("student", "organizer"),
+    validateObjectId("eventId"),
     cancelRegistration
 );
 
 router.get(
     "/registrations/my",
     protect,
-    authorize("student"),
+    authorize("student", "organizer"),
     getMyRegistrations
 );
 
@@ -57,6 +61,7 @@ router.delete(
     "/event/:eventId",
     protect,
     authorize("student"),
+    validateObjectId("eventId"),
     cancelRegistration
 );
 

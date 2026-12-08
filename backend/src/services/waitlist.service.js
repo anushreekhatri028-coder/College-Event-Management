@@ -1,7 +1,7 @@
-
 const Waitlist = require("../models/waitlist.model");
 const Event = require("../models/event.model");
 const Registration = require("../models/registration.model");
+const Notification = require("../models/notification.model");
 
 const promoteNextWaitlistStudent = async (eventId) => {
   const event = await Event.findById(eventId);
@@ -42,6 +42,12 @@ const promoteNextWaitlistStudent = async (eventId) => {
 
   nextEntry.status = "promoted";
   await nextEntry.save();
+
+  await Notification.create({
+    user: nextEntry.student,
+    message: `A spot opened up! You have been promoted from the waitlist and registered for "${event.title}".`,
+    type: "registration",
+  });
 
   return nextEntry;
 };

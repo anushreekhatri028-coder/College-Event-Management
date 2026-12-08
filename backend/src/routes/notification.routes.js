@@ -7,6 +7,7 @@ const {
 } = require("../controllers/notification.controller");
 
 const protect = require("../middleware/auth.middleware");
+const validateObjectId = require("../middleware/validateObjectId.middleware");
 
 const router = express.Router();
 
@@ -31,6 +32,7 @@ router.get(
 router.patch(
     "/:id/read",
     protect,
+    validateObjectId("id"),
     markNotificationAsRead
 );
 

@@ -1,10 +1,10 @@
-
 const express = require("express");
 
 const router = express.Router();
 
 const protect = require("../middleware/auth.middleware");
 const authorize = require("../middleware/role.middleware");
+const validateObjectId = require("../middleware/validateObjectId.middleware");
 
 const {
   joinWaitlist,
@@ -18,6 +18,7 @@ router.post(
   "/event/:eventId",
   protect,
   authorize("student"),
+  validateObjectId("eventId"),
   joinWaitlist
 );
 
@@ -32,6 +33,7 @@ router.delete(
   "/event/:eventId",
   protect,
   authorize("student"),
+  validateObjectId("eventId"),
   leaveWaitlist
 );
 
@@ -40,6 +42,7 @@ router.get(
   "/event/:eventId",
   protect,
   authorize("organizer", "faculty", "dean", "superadmin"),
+  validateObjectId("eventId"),
   getEventWaitlist
 );
 

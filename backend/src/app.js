@@ -30,10 +30,9 @@ app.use(
     })
 );
 
-app.use("/api/faculty", facultyRoutes);
-
 // Parse incoming JSON requests
 app.use(express.json());
+
 
 // API health check
 app.get("/", (req, res) => {
@@ -48,6 +47,9 @@ app.use("/api/auth", authRoutes);
 
 // User routes
 app.use("/api/users", userRoutes);
+
+// Faculty routes
+app.use("/api/faculty", facultyRoutes);
 
 // Event routes
 app.use("/api/events", eventRoutes);
@@ -78,5 +80,25 @@ app.use("/api/feedback", feedbackRoutes);
 
 // Analytics routes
 app.use("/api/analytics", analyticsRoutes);
+
+// Handle malformed JSON payloads
+app.use((err, req, res, next) => {
+    if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid JSON payload"
+        });
+    }
+
+    return next(err);
+});
+
+// Fallback for unknown routes
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: "API route not found"
+    });
+});
 
 module.exports = app;

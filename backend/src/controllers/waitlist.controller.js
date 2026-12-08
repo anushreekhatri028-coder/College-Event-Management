@@ -149,7 +149,7 @@ const getEventWaitlist = async (req, res) => {
         });
       }
 
-      if (club.president.toString() !== req.user.userId) {
+      if (club.president?.toString() !== req.user.userId) {
         return res.status(403).json({
           message: "You can only view your own club's event waitlists",
         });

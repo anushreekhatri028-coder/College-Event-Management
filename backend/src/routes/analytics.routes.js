@@ -6,6 +6,7 @@ const {
 
 const protect = require("../middleware/auth.middleware");
 const authorize = require("../middleware/role.middleware");
+const validateObjectId = require("../middleware/validateObjectId.middleware");
 
 const router = express.Router();
 
@@ -18,6 +19,7 @@ router.get(
         "dean",
         "superadmin"
     ),
+    validateObjectId("eventId"),
     getEventAnalytics
 );
 

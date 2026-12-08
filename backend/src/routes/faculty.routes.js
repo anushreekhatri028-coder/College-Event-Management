@@ -1,9 +1,9 @@
-
 const express = require("express");
 const router = express.Router();
 
 const protect = require("../middleware/auth.middleware");
 const authorize = require("../middleware/role.middleware");
+const validateObjectId = require("../middleware/validateObjectId.middleware");
 
 const {
     createClub,
@@ -24,18 +24,21 @@ router.get("/clubs", getMyClubs);
 // Appoint a new president or replace the current one.
 router.post(
     "/clubs/:clubId/appoint-president",
+    validateObjectId("clubId"),
     appointPresident
 );
 
 // Remove the current president.
 router.delete(
     "/clubs/:clubId/remove-president",
+    validateObjectId("clubId"),
     removePresident
 );
 
 // View appointment history for a club.
 router.get(
     "/clubs/:clubId/president-history",
+    validateObjectId("clubId"),
     getPresidentHistory
 );
 

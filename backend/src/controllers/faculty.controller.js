@@ -405,7 +405,11 @@ const createClub = async (req, res) => {
         const facultyId = req.user.userId;
 
         // Validate required fields.
-        if (!name || !description || !category) {
+        if (
+            typeof name !== "string" || !name.trim() ||
+            typeof description !== "string" || !description.trim() ||
+            typeof category !== "string" || !category.trim()
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Name, description and category are required"

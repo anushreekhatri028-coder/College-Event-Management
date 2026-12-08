@@ -6,6 +6,33 @@ const Registration = require("../models/registration.model");
 const Attendance = require("../models/attendance.model");
 const Club = require("../models/club.model");
 
+// Helper: ensure organizers can only manage/view attendance for their own club's events
+const verifyOrganizerClubAccess = async (event, user, actionDescription) => {
+    if (user.role !== "organizer") {
+        return { allowed: true };
+    }
+
+    const club = await Club.findById(event.club);
+
+    if (!club) {
+        return {
+            allowed: false,
+            status: 404,
+            message: "Event club not found"
+        };
+    }
+
+    if (club.president?.toString() !== user.userId) {
+        return {
+            allowed: false,
+            status: 403,
+            message: `You can ${actionDescription} only for your own club's events`
+        };
+    }
+
+    return { allowed: true };
+};
+
 const checkIn = async (req, res) => {
     try {
         const { eventId } = req.params;
@@ -139,6 +166,17 @@ const getEventAttendance = async (req, res) => {
             });
         }
 
+        const access = await verifyOrganizerClubAccess(
+            event,
+            req.user,
+            "view attendance"
+        );
+        if (!access.allowed) {
+            return res.status(access.status).json({
+                message: access.message
+            });
+        }
+
         const attendance = await Attendance.find({
             event: eventId
         })
@@ -176,6 +214,17 @@ const getAttendanceCount = async (req, res) => {
         if (!event) {
             return res.status(404).json({
                 message: "Event not found"
+            });
+        }
+
+        const access = await verifyOrganizerClubAccess(
+            event,
+            req.user,
+            "view attendance counts"
+        );
+        if (!access.allowed) {
+            return res.status(access.status).json({
+                message: access.message
             });
         }
 
@@ -253,20 +302,15 @@ const generateEventQR = async (req, res) => {
         }
 
         // Organizers can generate QR codes only for their own clubs' events.
-        if (req.user.role === "organizer") {
-            const club = await Club.findById(event.club);
-
-            if (!club) {
-                return res.status(404).json({
-                    message: "Event club not found"
-                });
-            }
-
-            if (club.president.toString() !== req.user.userId) {
-                return res.status(403).json({
-                    message: "You can generate QR codes only for your own club's events"
-                });
-            }
+        const access = await verifyOrganizerClubAccess(
+            event,
+            req.user,
+            "generate QR codes"
+        );
+        if (!access.allowed) {
+            return res.status(access.status).json({
+                message: access.message
+            });
         }
 
         // Generate a cryptographically secure random token.
@@ -323,20 +367,15 @@ const revokeEventQR = async (req, res) => {
         }
 
         // Organizers can revoke QR codes only for their own clubs' events.
-        if (req.user.role === "organizer") {
-            const club = await Club.findById(event.club);
-
-            if (!club) {
-                return res.status(404).json({
-                    message: "Event club not found"
-                });
-            }
-
-            if (club.president.toString() !== req.user.userId) {
-                return res.status(403).json({
-                    message: "You can revoke QR codes only for your own club's events"
-                });
-            }
+        const access = await verifyOrganizerClubAccess(
+            event,
+            req.user,
+            "revoke QR codes"
+        );
+        if (!access.allowed) {
+            return res.status(access.status).json({
+                message: access.message
+            });
         }
 
         // Remove the active QR token and its expiry.

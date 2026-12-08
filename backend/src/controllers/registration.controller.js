@@ -1,5 +1,6 @@
 const Registration = require("../models/registration.model");
 const Event = require("../models/event.model");
+const Club = require("../models/club.model");
 const Notification =
     require("../models/notification.model");
 const {
@@ -18,9 +19,22 @@ const registerForEvent = async (req, res) => {
                 message: "Event not found"
             });
         }
+
+        if (event.approvalStatus !== "approved") {
+            return res.status(400).json({
+                message: "Registration is unavailable because this event is not approved"
+            });
+        }
+
         if (event.status === "cancelled") {
             return res.status(400).json({
-            message: "Registration is closed because this event is cancelled"
+                message: "Registration is closed because this event is cancelled"
+            });
+        }
+
+        if (event.status !== "scheduled" || new Date(event.date) <= new Date()) {
+            return res.status(400).json({
+                message: "Registration is closed because this event has already started or ended"
             });
         }
 
@@ -67,6 +81,12 @@ const registerForEvent = async (req, res) => {
         });
 
     } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).json({
+                message: "You are already registered for this event"
+            });
+        }
+
         res.status(500).json({
             message: error.message
         });
@@ -83,6 +103,17 @@ const getParticipants = async (req, res) => {
             return res.status(404).json({
                 message: "Event not found"
             });
+        }
+
+        // Organizers can view participants only for their own club's events.
+        if (req.user.role === "organizer") {
+            const club = await Club.findById(event.club);
+
+            if (!club || club.president?.toString() !== req.user.userId) {
+                return res.status(403).json({
+                    message: "You can only view participants for your own club's events"
+                });
+            }
         }
 
         const registrations =
@@ -189,7 +220,7 @@ const getMyRegistrations = async (req, res) => {
         })
             .populate(
                 "event",
-                "title description date venue category capacity club"
+                "title description date venue category capacity club status approvalStatus"
             )
             .populate({
                 path: "event",
@@ -243,6 +274,7 @@ const getDashboardData = async (req, res) => {
         });
     }
 };
+
 module.exports = {
     registerForEvent,
     getParticipants,

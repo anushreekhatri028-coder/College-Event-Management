@@ -1,4 +1,5 @@
 const Event = require("../models/event.model");
+const Club = require("../models/club.model");
 const Registration = require("../models/registration.model");
 const Attendance = require("../models/attendance.model");
 const Feedback = require("../models/feedback.model");
@@ -14,6 +15,17 @@ const getEventAnalytics = async (req, res) => {
             return res.status(404).json({
                 message: "Event not found"
             });
+        }
+
+        // Organizers can view analytics only for their own club's events
+        if (req.user.role === "organizer") {
+            const club = await Club.findById(event.club);
+
+            if (!club || club.president?.toString() !== req.user.userId) {
+                return res.status(403).json({
+                    message: "You can only view analytics for your own club's events"
+                });
+            }
         }
 
         // Count registrations

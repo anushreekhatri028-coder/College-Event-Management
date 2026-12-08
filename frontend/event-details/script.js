@@ -14,7 +14,7 @@ const API = {
     myRegistrations: `${API_BASE_URL}/registrations/my`,
 
     registerForEvent: (eventId) =>
-        `${API_BASE_URL}/registrations/event/${encodeURIComponent(eventId)}`
+        `${API_BASE_URL}/events/${encodeURIComponent(eventId)}/register`
 };
 
 

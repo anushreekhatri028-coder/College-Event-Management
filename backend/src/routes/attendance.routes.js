@@ -19,6 +19,7 @@ router.post(
     "/event/:eventId/qr",
     protect,
     authorize("organizer", "faculty", "dean", "superadmin"),
+    validateObjectId("eventId"),
     generateEventQR
 );
 
@@ -52,6 +53,7 @@ router.get(
         "dean",
         "superadmin"
     ),
+    validateObjectId("eventId"),
     getEventAttendance
 );
 
@@ -66,6 +68,7 @@ router.get(
         "dean",
         "superadmin"
     ),
+    validateObjectId("eventId"),
     getAttendanceCount
 );
 
@@ -73,6 +76,7 @@ router.delete(
     "/event/:eventId/qr",
     protect,
     authorize("organizer", "faculty", "dean", "superadmin"),
+    validateObjectId("eventId"),
     revokeEventQR
 );
 

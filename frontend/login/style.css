@@ -512,6 +512,21 @@ a:hover {
     box-shadow: 0 0 0 3px #8955f51c;
 }
 
+#login-form input[aria-invalid="true"] {
+    border-color: #c25573;
+}
+
+.field-error {
+    margin: -2px 0 4px;
+    color: var(--error);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.field-error:empty {
+    display: none;
+}
+
 /* If the password field is inside a wrapper */
 
 .password-wrapper {

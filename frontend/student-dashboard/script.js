@@ -10,8 +10,8 @@
  * Expected API endpoints:
  *   GET    /api/events/upcoming
  *   GET    /api/registrations/my
- *   POST   /api/registrations/event/:eventId
- *   DELETE /api/registrations/event/:eventId
+ *   POST   /api/events/:eventId/register
+ *   DELETE /api/events/:eventId/register
  *   GET    /api/attendance/my
  *   GET    /api/certificates/my
  *   GET    /api/certificates/event/:eventId
@@ -558,7 +558,7 @@ async function registerForEvent(eventId) {
 
     try {
         await apiRequest(
-            `/registrations/event/${encodeURIComponent(eventId)}`,
+            `/events/${encodeURIComponent(eventId)}/register`,
             { method: "POST" }
         );
 
@@ -730,7 +730,7 @@ async function cancelRegistration(eventId) {
 
     try {
         await apiRequest(
-            `/registrations/event/${encodeURIComponent(eventId)}`,
+            `/events/${encodeURIComponent(eventId)}/register`,
             { method: "DELETE" }
         );
 
@@ -1103,7 +1103,7 @@ function handleLogout() {
      * Update this path if your login page uses a different filename.
      * This assumes login.html is inside frontend/.
      */
-    window.location.href = "../login.html";
+    window.location.href = "../login/index.html";
 }
 
 /* -------------------------------------------------------

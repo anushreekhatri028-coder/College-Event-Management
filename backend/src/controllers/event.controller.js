@@ -3,6 +3,11 @@ const mongoose = require("mongoose");
 const Event = require("../models/event.model");
 const Club = require("../models/club.model");
 const Notification = require("../models/notification.model");
+const Registration = require("../models/registration.model");
+const Waitlist = require("../models/waitlist.model");
+const Attendance = require("../models/attendance.model");
+const Feedback = require("../models/feedback.model");
+const Certificate = require("../models/certificate.model");
 
 // ============================================================
 // HELPER FUNCTIONS
@@ -226,11 +231,11 @@ const createEvent = async (req, res) => {
 
         // Check required fields.
         if (
-            !title ||
-            !description ||
+            typeof title !== "string" || !title.trim() ||
+            typeof description !== "string" || !description.trim() ||
             !date ||
-            !venue ||
-            !category ||
+            typeof venue !== "string" || !venue.trim() ||
+            typeof category !== "string" || !category.trim() ||
             capacity === undefined ||
             capacity === null ||
             !club
@@ -510,7 +515,7 @@ const updateEvent = async (req, res) => {
 
         // Only update fields that were actually supplied.
         if (title !== undefined) {
-            if (!title.trim()) {
+            if (typeof title !== "string" || !title.trim()) {
                 return res.status(400).json({
                     message: "Title cannot be empty"
                 });
@@ -520,7 +525,7 @@ const updateEvent = async (req, res) => {
         }
 
         if (description !== undefined) {
-            if (!description.trim()) {
+            if (typeof description !== "string" || !description.trim()) {
                 return res.status(400).json({
                     message: "Description cannot be empty"
                 });
@@ -540,7 +545,7 @@ const updateEvent = async (req, res) => {
         }
 
         if (venue !== undefined) {
-            if (!venue.trim()) {
+            if (typeof venue !== "string" || !venue.trim()) {
                 return res.status(400).json({
                     message: "Venue cannot be empty"
                 });
@@ -550,7 +555,7 @@ const updateEvent = async (req, res) => {
         }
 
         if (category !== undefined) {
-            if (!category.trim()) {
+            if (typeof category !== "string" || !category.trim()) {
                 return res.status(400).json({
                     message: "Category cannot be empty"
                 });
@@ -568,6 +573,16 @@ const updateEvent = async (req, res) => {
             ) {
                 return res.status(400).json({
                     message: "Capacity must be a positive whole number"
+                });
+            }
+
+            const currentRegistrations = await Registration.countDocuments({
+                event: req.params.id
+            });
+
+            if (eventCapacity < currentRegistrations) {
+                return res.status(400).json({
+                    message: `Capacity cannot be less than current registrations (${currentRegistrations})`
                 });
             }
 
@@ -619,7 +634,14 @@ const deleteEvent = async (req, res) => {
             });
         }
 
-        await Event.findByIdAndDelete(req.params.id);
+        await Promise.all([
+            Registration.deleteMany({ event: req.params.id }),
+            Waitlist.deleteMany({ event: req.params.id }),
+            Attendance.deleteMany({ event: req.params.id }),
+            Feedback.deleteMany({ event: req.params.id }),
+            Certificate.deleteMany({ event: req.params.id }),
+            Event.findByIdAndDelete(req.params.id)
+        ]);
 
         return res.status(200).json({
             message: "Event deleted successfully"
@@ -1053,7 +1075,7 @@ const cancelEvent = async (req, res) => {
     try {
         const { reason } = req.body;
 
-        if (!reason || !reason.trim()) {
+        if (typeof reason !== "string" || !reason.trim()) {
             return res.status(400).json({
                 message: "Cancellation reason is required"
             });
@@ -1075,10 +1097,32 @@ const cancelEvent = async (req, res) => {
             });
         }
 
+        if (event.status === "completed") {
+            return res.status(400).json({
+                message: "A completed event cannot be cancelled"
+            });
+        }
+
         event.status = "cancelled";
         event.cancellationReason = reason.trim();
+        event.attendanceQrTokenHash = null;
+        event.attendanceQrExpiresAt = null;
 
         await event.save();
+
+        const registrations = await Registration.find({
+            event: event._id
+        }).select("student");
+
+        if (registrations.length > 0) {
+            await Notification.insertMany(
+                registrations.map((reg) => ({
+                    user: reg.student,
+                    message: `Event "${event.title}" has been cancelled. Reason: ${event.cancellationReason}`,
+                    type: "general"
+                }))
+            );
+        }
 
         return res.status(200).json({
             message: "Event cancelled successfully",

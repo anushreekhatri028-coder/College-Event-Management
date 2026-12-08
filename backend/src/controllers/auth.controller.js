@@ -1,4 +1,3 @@
-
 const authService = require("../services/auth.service");
 
 // Register a new student account
@@ -35,9 +34,15 @@ const register = async (req, res) => {
     } catch (error) {
         console.error("Registration error:", error.message);
 
-        // Expected validation and duplicate-account errors
+        if (error.message === "An account with this email already exists") {
+            return res.status(409).json({
+                success: false,
+                message: error.message
+            });
+        }
+
+        // Expected validation errors
         const clientErrors = [
-            "User already exists",
             "Invalid email format",
             "Only college email addresses are allowed",
             "Name is required",
@@ -137,6 +142,8 @@ const googleLogin = async (req, res) => {
             "Google Client ID is not configured",
             "JWT_SECRET is not configured",
             "Invalid Google token",
+            "Invalid email format",
+            "Only college email addresses are allowed",
             "Please use a verified Google account",
             "Please use your college Google account",
             "This account is linked to another Google account"

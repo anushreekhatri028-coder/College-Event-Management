@@ -11,6 +11,7 @@ const {
 
 const protect = require("../middleware/auth.middleware");
 const authorize = require("../middleware/role.middleware");
+const validateObjectId = require("../middleware/validateObjectId.middleware");
 
 const router = express.Router();
 
@@ -39,6 +40,7 @@ router.get(
 router.get(
     "/:id",
     protect,
+    validateObjectId("id"),
     getClubWithEvents
 );
 
@@ -50,6 +52,7 @@ router.put(
     "/:id",
     protect,
     authorize("organizer", "faculty", "dean", "superadmin"),
+    validateObjectId("id"),
     updateClub
 );
 
@@ -60,6 +63,7 @@ router.patch(
     "/:id/president",
     protect,
     authorize("faculty", "dean", "superadmin"),
+    validateObjectId("id"),
     changeClubPresident
 );
 
@@ -70,6 +74,7 @@ router.delete(
     "/:id",
     protect,
     authorize("faculty", "dean", "superadmin"),
+    validateObjectId("id"),
     deleteClub
 );
 

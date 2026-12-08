@@ -2,6 +2,7 @@ const User = require("../models/user.model");
 const Event = require("../models/event.model");
 const Club = require("../models/club.model");
 const Registration = require("../models/registration.model");
+const Attendance = require("../models/attendance.model");
 
 const getAdminDashboard = async (req, res) => {
     try {
@@ -20,6 +21,9 @@ const getAdminDashboard = async (req, res) => {
         // Total registrations
         const totalRegistrations = await Registration.countDocuments();
 
+        // Total attendance
+        const totalAttendance = await Attendance.countDocuments();
+
         // Upcoming events
         const upcomingEvents = await Event.countDocuments({
             date: {
@@ -32,6 +36,7 @@ const getAdminDashboard = async (req, res) => {
             totalClubs,
             totalEvents,
             totalRegistrations,
+            totalAttendance,
             upcomingEvents
         });
 
@@ -64,11 +69,15 @@ const getPopularEvents = async (req, res) => {
             }
         ]);
 
-        const events = await Promise.all(
+        const eventsWithNulls = await Promise.all(
             popularEvents.map(async (item) => {
 
                 const event = await Event.findById(item._id)
                     .populate("club", "name category");
+
+                if (!event) {
+                    return null;
+                }
 
                 return {
                     event,
@@ -76,6 +85,8 @@ const getPopularEvents = async (req, res) => {
                 };
             })
         );
+
+        const events = eventsWithNulls.filter(Boolean);
 
         res.status(200).json({
             events

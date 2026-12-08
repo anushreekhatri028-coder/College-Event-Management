@@ -7,6 +7,30 @@
 
 const API_BASE_URL = "http://localhost:5000/api";
 
+
+
+// Role-based redirection
+function redirectByRole(role) {
+    if (role === "student") {
+        window.location.href = "../student-dashboard/index.html";
+    }
+    else if (role === "organizer") {
+        window.location.href = "../organizer-dashboard/index.html";
+    }
+    else if (
+        role === "faculty" ||
+        role === "dean" ||
+        role === "superadmin"
+    ) {
+        window.location.href = "../admin-analytics/index.html";
+    }
+    else {
+        alert("Unknown user role. Please contact support.");
+    }
+}
+
+// Your remaining login JavaScript starts here...
+
 const LOGIN_ENDPOINT = `${API_BASE_URL}/auth/login`;
 const GOOGLE_LOGIN_ENDPOINT = `${API_BASE_URL}/auth/google`;
 
@@ -23,7 +47,7 @@ const GOOGLE_CLIENT_ID =
 
 const ROLE_REDIRECTS = {
     student: "../student-dashboard/index.html",
-    organizer: "../student-dashboard/index.html",
+    organizer: "../organizer-dashboard/index.html",
     faculty: "../admin-analytics/index.html",
     dean: "../admin-analytics/index.html",
     superadmin: "../admin-analytics/index.html"
@@ -179,7 +203,7 @@ function showLoginMessage(message, type = "error") {
     messageElement.textContent = message;
 
     messageElement.className =
-        type === "success" ? "alert success" : "alert";
+        `message ${type}`;
 
     messageElement.hidden = false;
 }
@@ -191,7 +215,7 @@ function hideLoginMessage() {
 
     messageElement.textContent = "";
     messageElement.hidden = true;
-    messageElement.className = "alert";
+    messageElement.className = "message";
 }
 
 // ==========================================

@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizer Dashboard | CampusConnect</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <h2>CampusConnect</h2>
+            <p class="sidebar-subtitle">Organizer Portal</p>
+
+            <nav>
+                <a href="#overview">Overview</a>
+                <a href="#events">My Events</a>
+                <a href="#create-event">Create Event</a>
+                <a href="#attendance">Attendance QR</a>
+                <a href="#participants">Participants</a>
+                <a href="#waitlist">Waitlist</a>
+                <a href="#feedback">Feedback</a>
+            </nav>
+
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h1>Organizer Dashboard</h1>
+                    <p>Manage your club events and participants</p>
+                </div>
+                <div id="organizerName">Organizer</div>
+            </header>
+
+            <section id="overview">
+                <h2>Overview</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span>Total Events</span>
+                        <h2 id="totalEvents">0</h2>
+                    </div>
+                    <div class="stat-card">
+                        <span>Registrations</span>
+                        <h2 id="totalRegistrations">0</h2>
+                    </div>
+                    <div class="stat-card">
+                        <span>Attendance</span>
+                        <h2 id="totalAttendance">0</h2>
+                    </div>
+                    <div class="stat-card">
+                        <span>Average Rating</span>
+                        <h2 id="averageRating">0</h2>
+                    </div>
+                </div>
+            </section>
+
+            <section id="events" class="panel">
+                <div class="section-heading">
+                    <h2>My Events</h2>
+                    <button id="refreshEventsBtn">Refresh</button>
+                </div>
+                <div id="eventsList">
+                    <p>Loading events...</p>
+                </div>
+            </section>
+
+            <section id="create-event" class="panel">
+                <h2 id="eventFormTitle">Create New Event</h2>
+
+                <form id="eventForm">
+                    <input type="hidden" id="eventId">
+
+                    <label for="title">Event Title</label>
+                    <input type="text" id="title" required>
+
+                    <label for="description">Description</label>
+                    <textarea id="description" required></textarea>
+
+                    <label for="date">Event Date and Time</label>
+                    <input type="datetime-local" id="date" required>
+
+                    <label for="venue">Venue</label>
+                    <input type="text" id="venue" required>
+
+                    <label for="category">Category</label>
+                    <input type="text" id="category" required>
+
+                    <label for="capacity">Maximum Participants</label>
+                    <input type="number" id="capacity" min="1" required>
+
+                    <div class="form-actions">
+                        <button type="submit" id="saveEventBtn">Create Event</button>
+                        <button type="button" id="resetFormBtn" class="secondary-btn">
+                            Clear
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <section id="attendance" class="panel">
+                <h2>Attendance QR Code</h2>
+                <p>Select an event to generate its attendance QR.</p>
+
+                <select id="qrEventSelect">
+                    <option value="">Select Event</option>
+                </select>
+
+                <div class="button-row">
+                    <button id="generateQrBtn">Generate QR</button>
+                    <button id="revokeQrBtn" class="danger-btn">Revoke QR</button>
+                </div>
+
+                <div id="qrContainer">
+                    <p>No active QR code.</p>
+                </div>
+                <p id="qrCountdown"></p>
+            </section>
+
+            <section id="participants" class="panel">
+                <h2>Participants</h2>
+                <select id="participantsEventSelect">
+                    <option value="">Select Event</option>
+                </select>
+                <div id="participantsList">
+                    <p>Select an event to view participants.</p>
+                </div>
+            </section>
+
+            <section id="waitlist" class="panel">
+                <h2>Waitlist</h2>
+                <select id="waitlistEventSelect">
+                    <option value="">Select Event</option>
+                </select>
+                <div id="waitlistList">
+                    <p>Select an event to view the waitlist.</p>
+                </div>
+            </section>
+
+            <section id="feedback" class="panel">
+                <h2>Event Feedback</h2>
+                <select id="feedbackEventSelect">
+                    <option value="">Select Event</option>
+                </select>
+                <div id="feedbackSummary">
+                    <p>Select an event to view feedback.</p>
+                </div>
+            </section>
+
+            <div id="message" role="status" aria-live="polite"></div>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
